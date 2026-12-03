@@ -1,30 +1,28 @@
-
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'maven:3.9-eclipse-temurin-21'
+            args '-v jenkins_maven_repo:/root/.m2'
+        }
+    }
 
-    
-    
     stages {
-        stage('Check Maven') {
+        stage('Check Environment') {
             steps {
                 sh 'mvn -version'
+                sh 'java -version'
             }
         }
+
         stage('Checkout') {
             steps {
-                echo 'Repository checked out by Jenkins'
+                echo 'Source code is available in the workspace'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Preparing to build Spring Boot application'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                echo 'Preparing to run tests'
+                sh 'mvn clean package'
             }
         }
     }
