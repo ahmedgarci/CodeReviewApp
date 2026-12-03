@@ -7,7 +7,7 @@ pipeline {
     stages {
         stage('Check Maven') {
             steps {
-                bat 'mvn -version'
+                sh 'mvn -version'
             }
         }
         stage('Checkout') {
