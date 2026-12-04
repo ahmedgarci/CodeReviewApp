@@ -1,11 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'maven:3.9-eclipse-temurin-21'
-            args '-v jenkins_maven_repo:/root/.m2'
-        }
-    }
-
+    agent any
     stages {
         stage('Check Environment') {
             steps {
