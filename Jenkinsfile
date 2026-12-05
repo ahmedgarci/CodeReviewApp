@@ -8,11 +8,10 @@ pipeline {
     }
 
     environment {
-        DB_URL = 'jdbc:postgresql://flyway-db:5432/sampledb'
-        DB_USERNAME = 'admin'
-        DB_PASSWORD = 'admin123'
+        DB_URL = 'jdbc:postgresql://code-review-db:5432/code_review_db'
+        DB_USERNAME = 'postgres'
+        DB_PASSWORD = 'postgres'
     }
-
     stages {
         stage('Checkout') {
             steps {
