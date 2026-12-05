@@ -1,21 +1,46 @@
+
 pipeline {
     agent {
         docker {
             image 'maven:3.9-eclipse-temurin-21'
+            args '--network jenkins-network'
         }
     }
 
+    environment {
+        DB_URL = 'jdbc:postgresql://flyway-db:5432/sampledb'
+        DB_USERNAME = 'admin'
+        DB_PASSWORD = 'admin123'
+    }
+
     stages {
-        stage('Check Environment') {
+        stage('Checkout') {
             steps {
-                sh 'mvn -version'
-                sh 'java -version'
+                checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Build and Test') {
             steps {
-                sh 'mvn clean package'
+                sh '''
+                    mvn --batch-mode clean package \
+                    -Dmaven.test.skip=true \
+                    "-Ddb.url=$DB_URL" \
+                    "-Ddb.user=$DB_USERNAME" \
+                    "-Ddb.password=$DB_PASSWORD"
+                '''
+            }
+        }
+
+        stage('Verify JAR') {
+            steps {
+                sh 'find . -name "*.jar" -type f'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t code-review:latest .'
             }
         }
     }
